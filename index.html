@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyPulse</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f2f7f5;--card:#fff;--ink:#1b2b34;--mut:#5e7480;--pri:#0f8b8d;--pri2:#e0f3f2;--acc:#f2a541;--vio:#6c5ce7;--bad:#e5484d;--bad2:#fde8e8;--ok:#2e9e6b;--ok2:#e1f5ea;--line:#dbe6e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--card:#17262d;--ink:#e8f1f0;--mut:#93a8b0;--pri:#3cc4c2;--pri2:#173a3c;--bad2:#3a1c1f;--ok2:#17382a;--line:#27404a}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--card:#17262d;--ink:#e8f1f0;--mut:#93a8b0;--pri:#3cc4c2;--pri2:#173a3c;--bad2:#3a1c1f;--ok2:#17382a;--line:#27404a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri',system-ui,sans-serif;padding-bottom:84px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:1.15rem}h3{margin:12px 0 6px;font-size:1rem}
+.hero{background:linear-gradient(135deg,#0f8b8d,#6c5ce7);color:#fff;border:0;display:flex;gap:14px;align-items:center}
+.hero b{font-size:1.1rem}.hero small{opacity:.9}
+.av{width:60px;height:60px;border-radius:50%;background:var(--acc);color:#3b2600;display:grid;place-items:center;font-weight:700;font-size:1.6rem;object-fit:cover;flex:none}
+.btn{border:0;border-radius:14px;padding:12px 16px;min-height:46px;font:inherit;font-weight:600;background:var(--pri);color:#fff;cursor:pointer}
+.btn.s{background:var(--pri2);color:var(--pri)}.btn.w{background:var(--acc);color:#3b2600}.btn.d{background:var(--bad2);color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+input,select{width:100%;min-height:46px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;margin:4px 0}
+label{font-size:.85rem;color:var(--mut)}
+#tm{font-size:3rem;font-weight:700;text-align:center;letter-spacing:2px;color:var(--pri);margin:6px 0}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;margin:3px;font-size:.9rem;background:var(--pri2);color:var(--pri)}
+.chip.ok{background:var(--ok2);color:var(--ok)}.chip.bad{background:var(--bad2);color:var(--bad)}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:3px 0 8px}.bar i{display:block;height:100%;border-radius:99px;background:var(--pri)}
+.bar i.low{background:var(--bad)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:.78rem;padding:6px 0;min-height:52px;border-radius:12px}
+nav button span{display:block;font-size:1.3rem}nav button.on{color:var(--pri);background:var(--pri2);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal div{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;font-size:.9rem;cursor:pointer;border:2px solid transparent}
+.cal .h{aspect-ratio:auto;font-size:.75rem;color:var(--mut);cursor:default}
+.cal .sel{border-color:var(--acc)}.cal .tod{font-weight:700;text-decoration:underline}
+.mc{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px}.mc i{flex:1;background:var(--vio);border-radius:3px 3px 0 0;min-height:2px}
+.t{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.t.dn span{text-decoration:line-through;color:var(--mut)}
+.t input[type=checkbox]{width:26px;height:26px;margin:0;flex:none}.t span{flex:1}
+.pill{padding:6px 12px;min-height:40px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+#rep{background:#fff;color:#1b2b34;border-radius:14px;padding:18px;border:2px solid #0f8b8d}
+#rep .chip{background:#e0f3f2;color:#0f8b8d}#rep .chip.bad{background:#fde8e8;color:#e5484d}#rep .chip.ok{background:#e1f5ea;color:#2e9e6b}
+.sig{margin-top:16px;padding-top:10px;border-top:2px dashed #0f8b8d;display:flex;justify-content:space-between;align-items:flex-end}
+.sig em{font:italic 700 1.7rem/1 'Brush Script MT','Segoe Script',cursive;color:#6c5ce7}
+.tip{background:#fff6e5;border-left:5px solid #f2a541;padding:10px;border-radius:8px;margin-top:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#1b2b34;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;max-width:90%}
+.mut{color:var(--mut);font-size:.9rem}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn=n=>Number(n).toLocaleString('bn-BD');
+const APP='StudyPulse',KEY='studypulse_v1',AUTHOR='Tahsin Tahmid';
+const MOODS={hi:'High Focus',mid:'Moderate',low:'Tired / Tough Topic'};
+let S={profile:null,sessions:[],targets:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('ডেটা সেভ করা যায়নি (জায়গা শেষ?)')}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return s<60&&s>0?bn(s)+' সে':(h?bn(h)+' ঘ ':'')+bn(m)+' মি'};
+const clock=s=>{s=Math.floor(s);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const subs=()=>S.profile?S.profile.subjects:[];
+const sumBy=(list)=>{const o={};subs().forEach(s=>o[s]=0);list.forEach(x=>o[x.subj]=(o[x.subj]||0)+x.sec);return o};
+const dayList=d=>S.sessions.filter(x=>x.d===d);
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+let tab='home',tm={run:false,base:0,start:0,subj:'',mood:'hi'},pf=null,editT=null;
+let cm=new Date(),sel=today(),wk=null;
+try{const t=JSON.parse(localStorage.getItem(KEY+'_tm')||'null');if(t)tm=Object.assign(tm,t)}catch(e){}
+const saveTm=()=>{try{localStorage.setItem(KEY+'_tm',JSON.stringify(tm))}catch(e){}};
+const el=()=>tm.base+(tm.run?(Date.now()-tm.start)/1000:0);
+setInterval(()=>{const e=$('#tm');if(e)e.textContent=clock(el())},500);
+
+function streak(){const days=new Set(S.sessions.map(x=>x.d));let d=new Date(),n=0;if(!days.has(ymd(d)))d.setDate(d.getDate()-1);while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+function avatar(){const p=S.profile;return p.photo?`<img class="av" src="${p.photo}" alt="">`:`<div class="av">${esc([...p.name][0]||'?')}</div>`}
+function setTab(t){tab=t;render();scrollTo(0,0)}
+
+function render(){
+ if(!S.profile||tab==='profile'){$('#nav').style.display=S.profile?'flex':'none';renderNav();$('#app').innerHTML=profileView();return}
+ $('#nav').style.display='flex';renderNav();
+ $('#app').innerHTML={home:homeView,targets:targetView,cal:calView,reports:reportView}[tab]();
+}
+function renderNav(){const T=[['home','🏠','হোম'],['targets','🎯','টার্গেট'],['cal','📅','ক্যালেন্ডার'],['reports','📄','রিপোর্ট'],['profile','👤','প্রোফাইল']];
+ $('#nav').innerHTML=T.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="setTab('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+
+/* ---------- Profile ---------- */
+function profileView(){
+ const p=S.profile;if(!pf)pf=p?JSON.parse(JSON.stringify(p)):{name:'',age:'',cls:'',school:'',goal:'',email:'',photo:'',subjects:[]};
+ return `<div class="card"><h2>${p?'প্রোফাইল এডিট':'👋 '+APP+'-এ স্বাগতম! প্রোফাইল তৈরি করো'}</h2>
+ <div style="text-align:center">${pf.photo?`<img class="av" style="margin:auto;width:84px;height:84px" src="${pf.photo}">`:`<div class="av" style="margin:auto;width:84px;height:84px">${esc([...pf.name][0]||'?')}</div>`}
+ <label class="btn s" style="display:inline-block;margin-top:8px;cursor:pointer;color:var(--pri)">ছবি বেছে নাও<input type="file" accept="image/*" hidden onchange="pickPhoto(this)"></label></div>
+ <label>নাম *</label><input id="f_name" value="${esc(pf.name)}">
+ <div class="row"><div><label>বয়স</label><input id="f_age" type="number" value="${esc(pf.age)}"></div><div><label>শ্রেণি</label><input id="f_cls" value="${esc(pf.cls)}"></div></div>
+ <label>স্কুল / প্রতিষ্ঠান</label><input id="f_school" value="${esc(pf.school)}">
+ <label>লক্ষ্য</label><input id="f_goal" value="${esc(pf.goal)}">
+ <label>Gmail (ঐচ্ছিক)</label><input id="f_email" type="email" value="${esc(pf.email)}">
+ <h3>আমার সাবজেক্ট</h3><div>${pf.subjects.map((s,i)=>`<span class="chip">${esc(s)} <b onclick="rmSub(${i})" style="cursor:pointer;padding:6px">✕</b></span>`).join('')||'<span class="mut">এখনও কোনো সাবজেক্ট নেই</span>'}</div>
+ <div class="row"><input id="f_sub" placeholder="যেমন: গণিত" onkeydown="if(event.key==='Enter')addSub()"><button class="btn s" style="flex:none" onclick="addSub()">+ যোগ</button></div>
+ <div class="row" style="margin-top:10px"><button class="btn" onclick="saveProfile()">সেভ করো</button>${p?`<button class="btn s" onclick="pf=null;setTab('home')">বাতিল</button>`:''}</div></div>
+ ${p?`<div class="card"><h2>ডেটা</h2><p class="mut">সব তথ্য শুধু এই ডিভাইসের ব্রাউজারে সংরক্ষিত থাকে।</p><button class="btn d" onclick="wipe()">সব ডেটা মুছে ফেলো</button></div>`:''}`;
+}
+function keep(){['name','age','cls','school','goal','email'].forEach(k=>{const e=$('#f_'+k);if(e)pf[k]=e.value})}
+function addSub(){keep();const v=$('#f_sub').value.trim();if(v&&!pf.subjects.includes(v))pf.subjects.push(v);$('#app').innerHTML=profileView()}
+function rmSub(i){keep();pf.subjects.splice(i,1);$('#app').innerHTML=profileView()}
+function pickPhoto(inp){keep();const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=240,k=Math.min(1,s/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pf.photo=c.toDataURL('image/jpeg',.8);$('#app').innerHTML=profileView()};im.src=r.result};r.readAsDataURL(f)}
+function saveProfile(){keep();const sv=$('#f_sub').value.trim();if(sv&&!pf.subjects.includes(sv))pf.subjects.push(sv);
+ if(!pf.name.trim())return toast('নাম লিখতে হবে');if(!pf.subjects.length)return toast('অন্তত একটি সাবজেক্ট যোগ করো');
+ pf.name=pf.name.trim();S.profile=pf;pf=null;save();tab='home';render();toast('প্রোফাইল সেভ হয়েছে ✓')}
+function wipe(){if(confirm('সব সেশন, টার্গেট ও প্রোফাইল মুছে যাবে। নিশ্চিত?')){S={profile:null,sessions:[],targets:[]};tm={run:false,base:0,start:0,subj:'',mood:'hi'};saveTm();save();pf=null;tab='home';render()}}
+
+/* ---------- Home ---------- */
+function homeView(){
+ const p=S.profile,td=dayList(today()),sums=sumBy(td),tot=td.reduce((a,x)=>a+x.sec,0),n=subs().length,avg=tot/n,max=Math.max(...Object.values(sums),1);
+ if(!tm.subj||!subs().includes(tm.subj))tm.subj=subs()[0];
+ const done=subs().filter(s=>sums[s]>0),miss=subs().filter(s=>!(sums[s]>0));
+ return `<div class="card hero">${avatar()}<div><b>Welcome to ${APP}, আজ পড়েছো ${esc(p.name)}? পড়তে বসো!</b><br><small>🔥 স্ট্রিক: ${bn(streak())} দিন · আজ: ${fmt(tot)||'০ মি'}</small></div></div>
+ <div class="card"><h2>⏱️ ফোকাস টাইমার</h2>
+ <select onchange="tm.subj=this.value;saveTm()">${subs().map(s=>`<option ${s===tm.subj?'selected':''}>${esc(s)}</option>`).join('')}</select>
+ <div id="tm">${clock(el())}</div>
+ <div class="row"><button class="btn" onclick="tmToggle()">${tm.run?'⏸ Pause':'▶ Start'}</button><button class="btn s" onclick="tmReset()">↺ Reset</button></div>
+ <label style="display:block;margin-top:10px">ফোকাস / মুড</label>
+ <select onchange="tm.mood=this.value;saveTm()">${Object.entries(MOODS).map(([k,v])=>`<option value="${k}" ${k===tm.mood?'selected':''}>${v}</option>`).join('')}</select>
+ <button class="btn w" style="width:100%;margin-top:8px" onclick="tmSave()">💾 Save Session</button></div>
+ <div class="card"><h2>🔔 আজকের সাবজেক্ট অ্যালার্ট</h2>
+ ${miss.length?`<div class="chip bad" style="display:block;border-radius:12px;padding:10px">⚠️ আজ এখনও পড়া হয়নি: ${miss.map(esc).join(', ')}</div>`:`<div class="chip ok" style="display:block;border-radius:12px;padding:10px">🎉 আজ সব সাবজেক্ট পড়া হয়ে গেছে!</div>`}
+ <div style="margin-top:6px">${done.map(s=>`<span class="chip ok">✓ ${esc(s)} · ${fmt(sums[s])}</span>`).join('')}</div></div>
+ <div class="card"><h2>⚖️ Daily Subject Balance Meter</h2>
+ ${tot?'':'<p class="mut">আজ এখনও কোনো সেশন সেভ হয়নি। পড়া শুরু করলে এখানে ব্যালেন্স দেখা যাবে।</p>'}
+ ${subs().map(s=>{const low=tot>0&&sums[s]<avg*.5;return `<div>${esc(s)} <span class="mut">· ${fmt(sums[s])||'০ মি'}</span>${low?' <span class="chip bad">অবহেলিত</span>':''}<div class="bar"><i class="${low?'low':''}" style="width:${sums[s]/max*100}%"></i></div></div>`}).join('')}</div>`;
+}
+function tmToggle(){if(tm.run){tm.base=el();tm.run=false}else{tm.start=Date.now();tm.run=true}saveTm();render()}
+function tmReset(){tm.run=false;tm.base=0;saveTm();render()}
+function tmSave(){const s=Math.round(el());if(s<1)return toast('আগে টাইমার চালাও');
+ S.sessions.push({id:Date.now(),d:today(),subj:tm.subj,sec:s,mood:tm.mood});save();tm.run=false;tm.base=0;saveTm();render();toast('সেশন সেভ হয়েছে! 🔥 স্ট্রিক: '+bn(streak())+' দিন')}
+
+/* ---------- Targets ---------- */
+function targetView(){
+ const list=[...S.targets].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0),dn=S.targets.filter(t=>t.done).length;
+ return `<div class="card"><h2>🎯 চ্যাপ্টার টার্গেট</h2>
+ <label>তারিখ</label><input id="t_date" type="date" value="${today()}">
+ <label>সাবজেক্ট</label><select id="t_sub">${subs().map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+ <label>অধ্যায় / টপিক</label><input id="t_topic" placeholder="যেমন: অধ্যায় ৩ – ত্রিকোণমিতি">
+ <button class="btn" style="width:100%;margin-top:6px" onclick="addT()">+ টার্গেট যোগ করো</button></div>
+ <div class="card"><h2>আমার টার্গেট ${S.targets.length?`<span class="mut">(${bn(dn)}/${bn(S.targets.length)} শেষ)</span>`:''}</h2>
+ ${list.map(t=>editT===t.id?`<div class="t"><input id="e_topic" value="${esc(t.topic)}"><button class="btn pill" onclick="updT(${t.id})">সেভ</button></div>`:
+ `<div class="t ${t.done?'dn':''}"><input type="checkbox" ${t.done?'checked':''} onchange="togT(${t.id})"><span><b>${esc(t.subj)}</b> · ${esc(t.topic)}<br><small class="mut">${t.date}</small></span><button class="btn s pill" onclick="editT=${t.id};render()">✎</button><button class="btn d pill" onclick="delT(${t.id})">✕</button></div>`).join('')||'<p class="mut">কোনো টার্গেট নেই। ওপরে একটি যোগ করো।</p>'}</div>`;
+}
+function addT(){const topic=$('#t_topic').value.trim(),date=$('#t_date').value;if(!topic||!date)return toast('তারিখ ও টপিক দাও');S.targets.push({id:Date.now(),date,subj:$('#t_sub').value,topic,done:false});save();render()}
+function togT(id){const t=S.targets.find(x=>x.id===id);t.done=!t.done;save();render()}
+function delT(id){S.targets=S.targets.filter(x=>x.id!==id);save();render()}
+function updT(id){const v=$('#e_topic').value.trim();if(v)S.targets.find(x=>x.id===id).topic=v;editT=null;save();render()}
+
+/* ---------- Calendar ---------- */
+const MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const monthTot=(y,m)=>{const o={};S.sessions.forEach(x=>{const [Y,M,D]=x.d.split('-').map(Number);if(Y===y&&M===m+1)o[D]=(o[D]||0)+x.sec});return o};
+function calView(){
+ const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),mt=monthTot(y,m),pm=monthTot(m?y:y-1,(m+11)%12);
+ const mx=Math.max(...Object.values(mt),1),sum=o=>Object.values(o).reduce((a,b)=>a+b,0),t1=sum(mt),t0=sum(pm);
+ let g=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'].map(d=>`<div class="h">${d}</div>`).join('')+'<div class="h"></div>'.repeat(first);
+ for(let d=1;d<=dim;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),v=mt[d]||0;g+=`<div class="${k===sel?'sel ':''}${k===today()?'tod':''}" style="background:${v?`rgba(15,139,141,${.2+.8*v/mx})`:'transparent'};${v/mx>.55?'color:#fff':''}" onclick="sel='${k}';render()">${bn(d)}</div>`}
+ const dl=dayList(sel),ds=sumBy(dl),dt=dl.reduce((a,x)=>a+x.sec,0);
+ const diff=t0?Math.round((t1-t0)/t0*100):null;
+ return `<div class="card"><div class="row" style="align-items:center"><button class="btn s" style="flex:none" onclick="cm=new Date(${y},${m-1},1);render()">◀</button><h2 style="text-align:center;margin:0">${MN[m]} ${bn(y).replace(/,/g,'')}</h2><button class="btn s" style="flex:none" onclick="cm=new Date(${y},${m+1},1);render()">▶</button></div><br><div class="cal">${g}</div></div>
+ <div class="card"><h2>📌 ${sel}</h2>${dt?`<p>মোট পড়া: <b>${fmt(dt)}</b></p>`+Object.entries(ds).filter(e=>e[1]>0).map(e=>`<span class="chip">${esc(e[0])} · ${fmt(e[1])}</span>`).join(''):'<p class="mut">এই দিনে কোনো পড়া সেভ হয়নি।</p>'}</div>
+ <div class="card"><h2>📈 Monthly Improvement</h2>
+ <p>এই মাসে মোট <b>${fmt(t1)||'০ মি'}</b> · পড়ার দিন <b>${bn(Object.keys(mt).length)}</b>${diff===null?'':` · গত মাসের চেয়ে <b style="color:${diff>=0?'var(--ok)':'var(--bad)'}">${diff>=0?'▲':'▼'} ${bn(Math.abs(diff))}%</b>`}</p>
+ <div class="mc">${Array.from({length:dim},(_,i)=>`<i title="${i+1}" style="height:${(mt[i+1]||0)/mx*100}%"></i>`).join('')}</div><div class="mut" style="display:flex;justify-content:space-between"><span>১</span><span>${bn(dim)}</span></div></div>`;
+}
+
+/* ---------- Reports ---------- */
+const monday=s=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)};
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+function weeks(){const cur=monday(today()),ds=S.sessions.map(x=>monday(x.d)).concat(cur).sort(),out=[];for(let w=ds[0];w<=cur;w=addD(w,7))out.push(w);return out.reverse()}
+function reportData(){const a=wk,b=addD(wk,6),l=S.sessions.filter(x=>x.d>=a&&x.d<=b),sums=sumBy(l),tot=l.reduce((x,y)=>x+y.sec,0),avg=tot/subs().length;
+ const mood=s=>{const c={};l.filter(x=>x.subj===s).forEach(x=>c[x.mood]=(c[x.mood]||0)+x.sec);const k=Object.keys(c).sort((p,q)=>c[q]-c[p])[0];return k?MOODS[k]:'—'};
+ const weak=subs().slice().sort((p,q)=>sums[p]-sums[q])[0];return {a,b,l,sums,tot,avg,mood,weak,days:new Set(l.map(x=>x.d)).size}}
+function reportView(){
+ if(!wk||!/^\d{4}/.test(wk))wk=monday(today());const r=reportData();
+ const tip=!r.tot?'এই সপ্তাহে কোনো সেশন নেই। আজ ২৫ মিনিটের একটি ছোট সেশন দিয়ে শুরু করো।':r.sums[r.weak]===0?`“${r.weak}” এই সপ্তাহে একদম পড়া হয়নি। আগামীকাল ২৫ মিনিট দিয়ে সবচেয়ে সহজ টপিকটি ধরো।`:`“${r.weak}” এ সবচেয়ে কম সময় (${fmt(r.sums[r.weak])}) গেছে। রোজ ২০–৩০ মিনিটের একটি নির্দিষ্ট সেশন রাখো এবং কঠিন অংশ ছোট ছোট ভাগে ভাগ করে নাও।`;
+ return `<div class="card"><h2>🗂️ সাপ্তাহিক রিপোর্ট আর্কাইভ</h2><select onchange="wk=this.value;render()">${weeks().map(w=>`<option value="${w}" ${w===wk?'selected':''}>${w} → ${addD(w,6)}</option>`).join('')}</select>
+ <div class="row" style="margin-top:6px"><button class="btn" onclick="dl('png')">🖼️ PNG ডাউনলোড</button><button class="btn w" onclick="dl('pdf')">📕 PDF ডাউনলোড</button></div></div>
+ <div id="rep"><div style="display:flex;gap:12px;align-items:center">${avatar()}<div><b style="font-size:1.15rem">${esc(S.profile.name)}</b><br><small>${esc(S.profile.cls)} ${esc(S.profile.school)}</small></div></div>
+ <h2 style="margin-top:12px;color:#0f8b8d">${APP} · সাপ্তাহিক রিপোর্ট</h2><div style="color:#5e7480">${r.a} থেকে ${r.b} · মোট ${fmt(r.tot)||'০ মি'} · ${bn(r.days)} দিন পড়েছো</div>
+ <table><tr><th>সাবজেক্ট</th><th>সময়</th><th>Focus/Mood</th><th></th></tr>${subs().map(s=>{const v=r.sums[s];return `<tr><td>${esc(s)}</td><td>${fmt(v)||'০ মি'}</td><td>${r.mood(s)}</td><td>${v===0?'<span class="chip bad">বাদ পড়েছে</span>':r.tot&&v<r.avg*.5?'<span class="chip bad">কম সময়</span>':'<span class="chip ok">ঠিক আছে</span>'}</td></tr>`}).join('')}</table>
+ <div class="tip"><b>💡 Weakest Subject Coach Tip${r.tot?` — ${esc(r.weak)}`:''}</b><br>${esc(tip)}</div>
+ <div class="sig"><div><small>Host</small><br><b>${AUTHOR}</b></div><em>${AUTHOR}</em></div></div>`;
+}
+async function dl(type){
+ const node=$('#rep');toast('তৈরি হচ্ছে…');
+ try{const c=await html2canvas(node,{scale:2,backgroundColor:'#ffffff',useCORS:true});let blob,name='StudyPulse-report-'+wk;
+  if(type==='png'){blob=await new Promise(r=>c.toBlob(r,'image/png'));name+='.png'}
+  else{const {jsPDF}=window.jspdf,pdf=new jsPDF('p','mm','a4'),W=190;let h=c.height*W/c.width;if(h>277)h=277;pdf.addImage(c.toDataURL('image/png'),'PNG',10,10,W,h);blob=pdf.output('blob');name+='.pdf'}
+  let d=null;try{d=await claude.use('downloads')}catch(e){}
+  if(d){await d.save({filename:name,data:blob})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+ }catch(e){if(e&&e.code==='declined')return;toast('ডাউনলোড ব্যর্থ। আবার চেষ্টা করো।');if(type==='pdf')try{window.print()}catch(x){}}
+}
+render();
+</script>
+</body>
+</html>
